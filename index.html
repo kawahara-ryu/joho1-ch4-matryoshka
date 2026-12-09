@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>関数マトリョーシカの遺言 〜スコープと戻り値の密室殺人事件〜</title>
+  <meta name="description" content="『関数・引数・戻り値・スコープ・再帰呼び出し』を名探偵マトリョーシカ猫と解き明かすシュールギャグ推理演習Webアプリ。">
+  <link rel="stylesheet" href="./lego-base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./lego-suite.css">
+</head>
+<body>
+  <div id="app-container">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-title">
+        <span>🪆</span>
+        <span>関数マトリョーシカの遺言</span>
+      </div>
+      <div class="header-controls">
+        <button type="button" id="btn-suite-mock" class="icon-btn" title="共通テスト実戦演習を開く">📋 共通テスト演習</button>
+        <button type="button" id="btn-suite-hub" class="icon-btn" title="特訓＆推しハブを開く">🔥 特訓＆推し</button>
+        <button id="sound-btn" class="icon-btn" title="サウンド切り替え">🔊 BGM ON</button>
+        <button id="title-btn" class="icon-btn hidden" title="タイトルへ戻る">🚪 タイトル</button>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         タイトル画面
+         ========================================== -->
+    <main id="title-screen">
+      <img src="./matryoshka_title.jpg" alt="名探偵マトリョーシカ猫" class="title-banner">
+      <div class="title-badge">高校「情報I」4章 プログラミング演習演習</div>
+      <h1 class="main-title"><span>関数マトリョーシカの遺言</span><br><span>〜スコープと戻り値の密室殺人事件〜</span></h1>
+      <div class="title-desc">
+        <p style="margin-bottom: 8px;">🪆 <strong>豪邸「マトリョーシカ館」で発生した不可解な事件！</strong></p>
+        <p style="margin-bottom: 8px;">密室（関数）の中で生まれたローカル変数は、部屋を出た瞬間に消滅する？！</p>
+        <p>たった1つの値だけを持ち出す「怪盗リターン」と、深淵の「コールスタック」の謎を暴くニャ！</p>
+      </div>
+
+      <div class="mode-selection">
+        <div class="mode-card" data-mode="beginner">
+          <h3>🚪 初級：密室のノック</h3>
+          <p>関数呼出・実引数・仮引数・戻り値（全4問）</p>
+        </div>
+        <div class="mode-card" data-mode="intermediate">
+          <h3>🗝️ 中級：密室のトリック</h3>
+          <p>スコープ・ローカル変数・シャドーイング（全5問）</p>
+        </div>
+        <div class="mode-card" data-mode="advanced">
+          <h3>🪆 上級：マトリョーシカの深淵</h3>
+          <p>再帰呼び出し・階乗・二分探索・スタック推理（全5問）</p>
+        </div>
+        <div class="mode-card" data-mode="all" style="border-color: var(--primary-gold); background: rgba(50, 30, 80, 0.9);">
+          <h3 style="color: #fff;">🏆 全14問 一気通貫捜査</h3>
+          <p style="color: var(--primary-gold);">初級から上級まで完全走破！満点を目指せニャ！</p>
+        </div>
+      </div>
+
+      <footer class="credit-footer">
+        <p>BGM: 魔王魂</p>
+      </footer>
+    </main>
+
+    <!-- ==========================================
+         問題解答画面
+         ========================================== -->
+    <section id="quiz-screen" class="hidden">
+      <!-- プログレスバー -->
+      <div class="progress-bar-container">
+        <div id="quiz-progress-bar" class="progress-bar"></div>
+      </div>
+
+      <div class="quiz-main-layout">
+        <!-- 左側：問題パネル -->
+        <div class="question-panel">
+          <div class="question-header">
+            <div class="question-meta">
+              <span id="level-badge" class="level-tag level-初級">初級</span>
+              <span id="category-badge" style="font-size: 0.85rem; color: var(--neon-cyan);">関数呼び出し</span>
+            </div>
+            <div id="q-counter" style="font-size: 0.9rem; color: var(--primary-gold); font-weight: bold;">第 1 問 / 14 問</div>
+          </div>
+
+          <h2 id="question-title" class="question-title">第1問：名探偵の第一声</h2>
+          <div id="question-desc" class="question-desc">問題文がここに表示されます。</div>
+
+          <!-- DNCLコードブロック -->
+          <div id="code-container" class="code-box"></div>
+
+          <!-- 4択ボタン -->
+          <div id="choices-container" class="choices-grid"></div>
+        </div>
+
+        <!-- 右側：マトリョーシカ・コールスタックHUD -->
+        <aside class="stack-sidebar">
+          <div class="hud-panel">
+            <div class="hud-title">
+              <span>🪆</span>
+              <span>コールスタック（記憶の部屋）</span>
+            </div>
+            <div id="stack-container" class="stack-container">
+              <!-- スタックフレームが下から上へ積み上がる -->
+            </div>
+            <div class="trace-preview">
+              ※関数が呼ばれると新しい部屋（フレーム）が積み上がり、returnで記憶ごと消滅して戻り値を下へ渡すニャ！
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         リザルト画面
+         ========================================== -->
+    <section id="result-screen" class="hidden">
+      <div class="result-card">
+        <img src="./matryoshka_clear.jpg" alt="事件解決！名探偵マトリョーシカ猫" class="result-image">
+        <div id="result-score" class="score-display">14 / 14 問正解！</div>
+        <div id="result-rank" class="rank-title">🏆 称号：伝説のマトリョーシカ名探偵</div>
+        <p id="result-comment" style="color: var(--text-sub); line-height: 1.6; max-width: 600px;">
+          お見事ニャ！関数スコープの罠を完全に見破り、怪盗リターンの持ち出した戻り値をすべて回収したニャ！
+        </p>
+
+        <!-- あいことば発行ボックス -->
+        <div class="password-box">
+          <div class="password-label">Google Classroomの解答に以下の「あいことば」を入力してください。</div>
+          <div class="password-value-wrap">
+            <span id="classroom-password" class="password-text">マトリョーシカの合鍵</span>
+            <button id="copy-password-btn" class="copy-btn">📋 コピー</button>
+          </div>
+        </div>
+
+        <!-- 復習セクション -->
+        <div id="review-section" class="review-section hidden">
+          <div class="review-section-title">
+            <span>🔍</span>
+            <span>現場検証（間違えた問題の復習）</span>
+          </div>
+          <div id="review-cards-list" class="review-cards-list"></div>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="retry-container">
+          <button id="retry-wrong-btn" class="retry-wrong-btn hidden">🔥 間違えた問題だけ再特訓</button>
+          <button id="return-title-btn" class="title-return-btn">🚪 タイトルへ戻る</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==========================================
+       回答フィードバックモーダル
+       ========================================== -->
+  <div id="feedback-overlay" class="feedback-overlay hidden">
+    <div class="feedback-modal">
+      <div id="feedback-badge" class="feedback-badge correct">
+        <span>⭕</span>
+        <span>正解ニャ！</span>
+      </div>
+      <div id="feedback-body" class="feedback-body">解説テキストがここに表示されます。</div>
+      <button id="next-q-btn" class="next-btn">次の密室へ進む ➔</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       トレース演武モーダル（1行ずつ進むアニメーション復習）
+       ========================================== -->
+  <div id="trace-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div id="modal-title" class="modal-title">🔍 トレース演武：第1問の検証</div>
+        <button id="modal-close-btn" class="modal-close-btn">×</button>
+      </div>
+
+      <div id="modal-code" class="code-box" style="margin-bottom: 12px;"></div>
+
+      <div class="trace-table-container">
+        <table id="modal-trace-table" class="trace-table">
+          <thead>
+            <tr id="trace-table-head"></tr>
+          </thead>
+          <tbody id="trace-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="trace-controls">
+        <button id="prev-step-btn" class="step-btn">◀ 前のステップ</button>
+        <span id="step-indicator" style="font-size: 0.9rem; color: var(--primary-gold);">ステップ 1 / 4</span>
+        <button id="next-step-btn" class="step-btn">次のステップ ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 音声ファイル -->
+  <audio id="bgm-title" src="./bgm_title.mp3" loop preload="auto"></audio>
+  <audio id="bgm-main" src="./bgm_main.mp3" loop preload="auto"></audio>
+
+  <!-- スクリプト -->
+  <script src="./lego-audio.js"></script>
+  <script src="./lego-ui.js"></script>
+  <script src="questions.js"></script>
+  <script src="main.js"></script>
+  <script src="./lego-suite.js"></script>
+  <script src="./suite_exam.js"></script>
+</body>
+</html>
