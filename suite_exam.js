@@ -195,6 +195,72 @@ ans ← calc_tax(200)
                     { label: 'オ', title: '空欄［オ］：図1の f(2) で f(0) も含めた関数の総呼び出し回数', opts: ['7', '4', '6', '8'], ans: 0, hint: '図1の四角い箱の数を上から数えよう！（1個 ＋ 2個 ＋ 4個）', exp: '深さ2(1回) ＋ 深さ1(2回) ＋ 深さ0(4回) ＝ 合計 <strong>7回</strong> です。' },
                     { label: 'カ', title: '空欄［カ］：2分岐再帰で深さ d が1増えるごとの末端呼び出し数の増え方', opts: ['2', '1', '0.5', '10'], ans: 0, hint: '1つが左右の2つに分かれる → 深さ+1で 2倍 → 4倍 → 8倍！', exp: '各呼び出しが2つに分岐するため、深さが1増えるごとに末端数は <strong>2倍</strong>（2^d）に急増します。' }
                 ]
+            },
+            {
+                shortName: '類題3（2027予想）：配列を引数に取る関数 ＆ FIFO前詰め・break抜けバグ',
+                badge: '配列シフト＆バグ比較SVG・2026進研9月直撃（全6空欄）',
+                rescueSteps: [
+                    { head: 'STEP 1：配列前詰めシフトは n - 2 まで', body: '<code>A[i] ← A[i + 1]</code> を使うので <code>i = n - 1</code> は範囲外！必ず <b>0 から n - 2</b> まで回し末尾に <b>0</b>！' },
+                    { head: 'STEP 2：1件補充で break を忘れると暴走', body: '空き枠 <code>0</code> に <code>99</code> を入れた直後に<b>繰り返しを抜ける</b>が無いと、後ろの空き枠すべてが <code>99</code> で埋まる！' },
+                    { head: 'STEP 3：配列引数は呼び出し元の実体を共有', body: '配列を引数に渡すと関数内での要素書き換えが呼び出し元にも反映される（<b>参照渡し</b>）！' }
+                ],
+                passageHtml: `
+                    <p class="ls-passage-text">
+                        2026年9月進研模試で本格登場した<strong>「配列を引数にとる関数」</strong>による自販機レーン（FIFOキュー）制御を考える。長さ <code>n = 4</code> の配列 <code>Q = [11, 22, 0, 0]</code>（<code>0</code> は空き）から先頭を取り出して残りを左へ1つ詰める関数 <code>popHead(A)</code> では、<code>A[i] ← A[i + 1]</code> を <code>i = 0</code> から <span class="ls-blank-chip" id="ls-chip-0">ア</span> まで繰り返し、最後に末尾 <code>A[n - 1]</code> へ空きを表す <span class="ls-blank-chip" id="ls-chip-1">イ</span> を代入する。
+                    </p>
+
+                    <div class="ls-figure-box">
+                        <div class="ls-figure-title">📦 図1：配列引数関数 <code>popHead</code> ＆ <code>pushOne</code>（break抜けバグ比較）＆ 表1：仕様整理</div>
+                        <div class="ls-fig-grid2">
+                            <div class="ls-fig-sub">
+                                <div class="ls-fig-cap">図1：正常版 vs break抜けバグ版の挙動差</div>
+                                <svg class="ls-svg-light" viewBox="0 0 264 134" aria-label="配列シフトとbreak抜けバグ比較図">
+                                    <text x="8" y="16" font-size="8" font-weight="800" fill="#475569">初期 Q:</text>
+                                    <rect x="52" y="5" width="46" height="18" rx="3" fill="#fee2e2" stroke="#dc2626"/><text x="75" y="17" text-anchor="middle" font-size="8.5" font-weight="800" fill="#991b1b">11</text>
+                                    <rect x="102" y="5" width="46" height="18" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="125" y="17" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e3a8a">22</text>
+                                    <rect x="152" y="5" width="46" height="18" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="175" y="17" text-anchor="middle" font-size="8.5" fill="#64748b">0</text>
+                                    <rect x="202" y="5" width="46" height="18" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="225" y="17" text-anchor="middle" font-size="8.5" fill="#64748b">0</text>
+
+                                    <text x="132" y="37" text-anchor="middle" font-size="8" font-weight="900" fill="#2563eb">▼ popHead(Q) 実行後 ＝ ［ウ］</text>
+                                    <rect x="52" y="42" width="46" height="18" rx="3" fill="#dcfce7" stroke="#16a34a"/><text x="75" y="54" text-anchor="middle" font-size="8.5" font-weight="800" fill="#14532d">22</text>
+                                    <rect x="102" y="42" width="46" height="18" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="125" y="54" text-anchor="middle" font-size="8.5" fill="#64748b">0</text>
+                                    <rect x="152" y="42" width="46" height="18" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="175" y="54" text-anchor="middle" font-size="8.5" fill="#64748b">0</text>
+                                    <rect x="202" y="42" width="46" height="18" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="225" y="54" text-anchor="middle" font-size="8.5" font-weight="800" fill="#92400e">［イ］</text>
+
+                                    <text x="132" y="75" text-anchor="middle" font-size="8" font-weight="900" fill="#16a34a">▼ pushOne(Q, 99) 正常版（［エ］あり）</text>
+                                    <rect x="52" y="80" width="196" height="17" rx="3" fill="#dcfce7" stroke="#16a34a"/><text x="150" y="92" text-anchor="middle" font-size="8.5" font-weight="800" fill="#14532d">[ 22, 99, 0, 0 ]（1枠だけ補充！）</text>
+
+                                    <text x="132" y="110" text-anchor="middle" font-size="8" font-weight="900" fill="#dc2626">▼ pushOne(Q, 99) バグ版（［エ］忘れ！）</text>
+                                    <rect x="52" y="114" width="196" height="17" rx="3" fill="#fee2e2" stroke="#dc2626"/><text x="150" y="126" text-anchor="middle" font-size="8.5" font-weight="900" fill="#991b1b">［オ］（空き枠が全部暴走上書き!）</text>
+                                </svg>
+                            </div>
+                            <div class="ls-fig-sub">
+                                <div class="ls-fig-cap">表1：関数2本の重要チェック</div>
+                                <table class="ls-table">
+                                    <thead><tr><th>関数名</th><th>チェック項目</th><th>正しい内容</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><code>popHead</code></td><td>シフト上限</td><td class="hl-blank">0 〜 ［ア］</td></tr>
+                                        <tr><td><code>popHead</code></td><td>実行後の Q</td><td class="hl-blank">［ウ］</td></tr>
+                                        <tr><td><code>pushOne</code></td><td>代入直後</td><td class="hl-blank">［エ］</td></tr>
+                                        <tr><td>配列引数</td><td>データ渡し</td><td class="hl-blank">［カ］</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="ls-passage-text">
+                        初期配列 <code>Q = [11, 22, 0, 0]</code> に <code>popHead(Q)</code> を1回実行すると配列は <span class="ls-blank-chip" id="ls-chip-2">ウ</span> になる。続いて先頭から最初の空き（<code>A[i] == 0</code>）へ商品 <code>99</code> を1個だけ入れる関数 <code>pushOne(A, 99)</code> では、代入直後に <span class="ls-blank-chip" id="ls-chip-3">エ</span> を実行してループを止める必要がある。もしこの1行を書き忘れたまま実行すると、配列 <code>Q</code> は <span class="ls-blank-chip" id="ls-chip-4">オ</span> へ書き換わってしまう。このように関数へ渡した配列の変更が呼び出し元へそのまま反映される仕組みを <span class="ls-blank-chip" id="ls-chip-5">カ</span> という。
+                    </p>
+                `,
+                blanks: [
+                    { label: 'ア', title: '空欄［ア］：要素数 n の配列を左詰め（A[i] ← A[i+1]）する際のループ上限', opts: ['n - 2', 'n - 1', 'n', 'n - 3'], ans: 0, hint: 'i = n - 1 にすると右辺 A[n] が配列範囲外エラー！1つ手前で止めよう！', exp: 'n=4 のとき i = 0, 1, 2 まで回すため上限は <strong>n - 2</strong> です。' },
+                    { label: 'イ', title: '空欄［イ］：左詰め後に配列の末尾 A[n - 1] へ空き枠として入れる値', opts: ['0', '1', 'A[0]', 'n - 1'], ans: 0, hint: 'この自販機プログラムで「空き枠」は何という数値で表すルールだった？', exp: '末尾に空き枠の <strong>0</strong> を入れないと、後ろから2番目の値が重複して残ってしまいます。' },
+                    { label: 'ウ', title: '空欄［ウ］：Q = [11, 22, 0, 0] に popHead(Q) を1回実行した直後の配列 Q', opts: ['[22, 0, 0, 0]', '[11, 0, 0, 0]', '[22, 22, 0, 0]', '[0, 11, 22, 0]'], ans: 0, hint: '先頭11を取り出して22・0・0を左へ1つ詰め、末尾に0を入れる！', exp: '11が排出されて残りが前へ詰まるため <strong>[22, 0, 0, 0]</strong> です。' },
+                    { label: 'エ', title: '空欄［エ］：最初の空き枠へ1本だけ補充した直後にループを打ち切る命令', opts: ['繰り返しを抜ける', '先頭へ戻す', '配列を消去する', '要素数を増やす'], ans: 0, hint: 'Pythonなどの break 文にあたるDNCL表記！', exp: '1本入れた時点で即終了させるため <strong>繰り返しを抜ける</strong>（break）を入れます。' },
+                    { label: 'オ', title: '空欄［オ］：Q = [22, 0, 0, 0] へ break 忘れバグ版 pushOne(Q, 99) を実行した結果', opts: ['[22, 99, 99, 99]', '[22, 99, 0, 0]', '[99, 99, 99, 99]', '[22, 0, 0, 99]'], ans: 0, hint: 'i=1 で99を入れた後も止まらず、i=2(0) と i=3(0) もすべて99で上書き！', exp: '空き枠だった添字 1, 2, 3 がすべて上書きされ <strong>[22, 99, 99, 99]</strong> になります。' },
+                    { label: 'カ', title: '空欄［カ］：配列を引数に渡すと関数内での変更が呼び出し元へも反映される仕組み', opts: ['参照渡し（実体の共有）', '定数展開（固定の複製）', '再帰呼出（自己の反復）', '暗号変換（鍵での置換）'], ans: 0, hint: '数値の値渡しと違い、配列の場所（参照）を共有して渡す仕組み！', exp: '配列の記憶場所（参照）を共有して渡すため、関数内の更新が呼び出し元へ反映されます（<strong>参照渡し</strong>）。' }
+                ]
             }
         ],
         redPenCases: [
